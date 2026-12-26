@@ -7,14 +7,20 @@ self.ModelViewerElement = Object.assign(self.ModelViewerElement || {}, { dracoDe
 ModelViewerElement.dracoDecoderLocation = ICI + 'draco/';
 
 const HAUT = 0.2035, VUE = 0.1188, RECUL = 0.9; /* en mètres : haut de l'image, hauteur montrée, distance de la caméra */
+const LARGE = 0.078; /* mobile et tablette : largeur montrée ; plus l'écran est long, plus on voit la bouteille vers le bas */
+const MOBILE = matchMedia('(max-width:991px)');
 const VITESSE = 18 * Math.PI / 180;
 
 export async function installer(hote) {
 	if (hote.dataset.pret) return; hote.dataset.pret = '1';
 	const mv = new ModelViewerElement();
-	const champ = 2 * Math.atan(VUE / 2 / RECUL) * 180 / Math.PI;
+	function cadrage() {
+		const l = hote.clientWidth, h = hote.clientHeight;
+		const vue = MOBILE.matches && l && h ? Math.max(VUE, LARGE * h / l) : VUE;
+		return { 'camera-target': `0m ${HAUT - vue / 2}m 0m`, 'field-of-view': (2 * Math.atan(vue / 2 / RECUL) * 180 / Math.PI).toFixed(3) + 'deg' };
+	}
 	const o = {
-		loading: 'eager', 'interaction-prompt': 'none', 'camera-target': `0m ${HAUT - VUE / 2}m 0m`, 'camera-orbit': `0deg 86deg ${RECUL}m`, 'field-of-view': champ.toFixed(3) + 'deg',
+		loading: 'eager', 'interaction-prompt': 'none', 'camera-orbit': `0deg 86deg ${RECUL}m`, ...cadrage(),
 		'min-camera-orbit': 'auto auto 0.1m', 'max-camera-orbit': 'auto auto 3m', 'min-field-of-view': '1deg',
 		'environment-image': ICI + 'studio.hdr', 'tone-mapping': 'neutral', exposure: '0.9', 'shadow-intensity': '0',
 		src: ICI + 'brumenn_bouteille.glb', alt: hote.dataset.nom || '',
@@ -40,6 +46,8 @@ export async function installer(hote) {
 	hote.append(mv);
 	try { await chargee; } catch (e) { mv.remove(); throw e; }
 	await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+	const recadrer = () => { const c = cadrage(); if (Object.keys(c).every((k) => mv.getAttribute(k) === c[k])) return; Object.keys(c).forEach((k) => mv.setAttribute(k, c[k])); mv.updateComplete.then(() => mv.jumpCameraToGoal()); };
+	new ResizeObserver(recadrer).observe(hote);
 	pret = true; elan = 0; hote.classList.add('est-prete');
 	new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; lancer(); }).observe(hote);
 }
