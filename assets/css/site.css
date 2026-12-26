@@ -291,20 +291,35 @@ a.vue-stage:hover .vue-carte-image{background-color:var(--bloc-vif)}
 .project-meta{opacity:1;transform:none;padding:40px 14px 12px}
 .project-name{font-size:16px}
 .project-tag{display:none}
-.side-link:hover span{transform:none}
+/* un toucher laisse le survol actif : on l'annule, sinon flèches et images restent bloquées en plein mouvement */
+.side-link:hover span,.project-card:hover .project-img,.vue-media:hover img,.vue-carte:hover .vue-carte-image img,.vue-carte:hover .vue-dehors,.panel-next:hover .panel-arrow,.vue-suite:hover .panel-arrow,.vue-ecrire:hover .panel-arrow{transform:none}
+.project-card:hover .project-media::before{opacity:0}
+.project-card:hover .project-media::after{transform:scale(0) rotate(-45deg)}
+.project-grid:hover .project-card:not(:hover),.vue-savoirs:hover li:not(:hover){opacity:1}
+/* à la place, la flèche file vers la droite et revient, en boucle, tant que la page arrive (.en-route : transitions.js) */
+.panel-arrow{overflow:hidden}
+.en-route .panel-arrow::before{animation:fleche .8s cubic-bezier(.65,0,.35,1) infinite}
 }
+@keyframes fleche{45%{transform:translateX(230%)}45.01%{transform:translateX(-230%)}}
+@media (prefers-reduced-motion:reduce){.en-route .panel-arrow::before{animation:none}}
 @media (pointer:coarse){
 .side-social,.panel-back,.project-tag a{padding-top:12px;padding-bottom:12px;margin-top:-12px;margin-bottom:-12px}
 }
 /* ---------- Tablette ---------- */
 @media screen and (max-width:991px){
-/* Accueil : tout tient sur un écran. Nom et couleurs à gauche, menu à droite, mail et réseaux sur toute la largeur, images dessous */
+/* Accueil : tout tient sur un écran. Nom, puis couleurs et menu sur une ligne, mail et réseaux sur toute la largeur, images dessous */
 .page-wrap{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:0}
 .sidebar{position:relative;flex:none;width:100%;padding:28px 24px}
-.page-wrap .sidebar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 16px;padding:24px 20px 0}
-.side-nav{justify-content:space-between;align-items:flex-end;row-gap:0;margin:-7px 0 -4px}
-.side-link{padding:5px 0;font-size:min(calc(var(--liens-taille,40px)*.8),6vw)}
-.sidebar-bottom{grid-column:1/-1;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:0 12px;border-top:1px solid var(--trait)}
+.page-wrap .sidebar{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;padding:24px 20px 0}
+.page-wrap .sidebar-top{display:contents}
+.page-wrap .brand,.page-wrap .brand-role,.sidebar-bottom{grid-column:1/-1}
+.page-wrap .brand-role{margin-top:8px}
+.page-wrap .choix-fond{grid-row:3;margin-top:10px}
+.side-nav{grid-row:3;grid-column:2;flex-direction:row;justify-content:flex-end;align-items:center;margin-top:10px}
+.side-link{display:flex;padding:8px 0;color:var(--texte);font-size:min(calc(var(--liens-taille,40px)*.8),5.4vw)}
+.side-link[aria-current]{display:none} /* « Accueil » : on y est déjà */
+.side-link:not([aria-current])+.side-link::before{content:'·';margin:0 .4em;color:var(--doux)}
+.sidebar-bottom{margin-top:12px;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:0 8px;border-top:1px solid var(--trait)}
 .side-socials{display:contents}
 .side-mail,.side-social{width:auto;min-width:0;padding:13px 0;border:0;font-size:min(var(--bas-taille,15px),3.45vw);letter-spacing:var(--bas-espace,0);text-transform:inherit}
 .side-copy{display:none}
@@ -353,12 +368,14 @@ a.vue-stage:hover .vue-carte-image{background-color:var(--bloc-vif)}
 }
 /* ---------- Téléphone couché : le menu tient sur une ligne ---------- */
 @media screen and (max-width:991px) and (max-height:500px){
-.page-wrap .sidebar{row-gap:8px;padding-top:16px}
-.page-wrap .sidebar-top{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:20px;row-gap:4px}
-.page-wrap .sidebar-top>:not(.choix-fond){grid-column:1}
-.page-wrap .choix-fond{grid-column:2;grid-row:1;align-self:center;margin:0}
-.side-nav{flex-direction:row;align-items:flex-start;column-gap:28px}
+.page-wrap .sidebar{grid-template-columns:auto auto minmax(0,1fr);column-gap:24px;padding-top:16px}
+.page-wrap .brand,.page-wrap .brand-role{grid-column:1}
+.page-wrap .brand-role{margin-top:4px}
+.page-wrap .choix-fond,.side-nav{grid-row:1/span 2;align-self:center;margin:0}
+.page-wrap .choix-fond{grid-column:2}
+.side-nav{grid-column:3}
 .side-link{font-size:calc(var(--liens-taille,40px)*.55)}
+.sidebar-bottom{margin-top:8px}
 .side-mail,.side-social{padding:9px 0}
 .main-content{min-height:180px}
 }
